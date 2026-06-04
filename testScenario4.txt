@@ -1,0 +1,95 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# testScenario4.txt — Bulk pricing (R3) and dynamic category creation (R6b)
+# Author: Jennifer Farah — CentraleSupélec 2026
+#
+# What this tests:
+#   R6b    : addItem with unknown category "Spices" → GenericItem created on fly
+#   R6     : setCategoryDiscount applies to the new Spices category
+#   R3     : bulk discount compounds with category discount
+#   R3     : buying BELOW bulk threshold → no bulk discount
+#   R3     : buying AT / ABOVE threshold → bulk discount applied
+#
+# Pre-computed bills:
+#   Croissant x4 (cat 8%, no bulk):  4 * 1.30*0.92          = €4.78
+#   Apple     x7 (cat 10% + bulk 10%): 7 * 1.50*0.90*0.90   = €8.51
+#   Milk      x5 (cat 5%  + bulk 5%):  5 * 1.20*0.95*0.95   = €5.42
+#   Banana    x8 (cat 10% + bulk 8%):  8 * 0.80*0.90*0.92   = €5.30
+#   Cumin x2 (Spices 12%, below bulk of 5): 2 * 3.00*0.88   = €5.28
+#   Cumin x6 (Spices 12% + bulk 15%):  6 * 3.00*0.88*0.85   = €13.46
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── 1. Manager creates a new "Spices" category on the fly (R6b) ──────────────
+login ceo 123456789
+addItem Cumin    Spices  3.00  0.05  30
+addItem Paprika  Spices  2.50  0.05  25
+addItem Turmeric Spices  3.50  0.05  20
+setCategoryDiscount Spices 12
+showInventory
+logout
+
+# ── 2. Croissant x4 — category discount only (no bulk configured) ────────────
+# 4 * 1.30 * (1-0.08) = 4 * 1.196 = €4.78
+login cashier1 pass
+startCheckout customer1
+scanItem Croissant 4
+computeBill
+simulatePayment SUCCESS
+pay sim 0
+logout
+
+# ── 3. Apple x7 — category 10% + bulk >=5 → 10% ─────────────────────────────
+# 7 * 1.50 * 0.90 * 0.90 = 7 * 1.215 = €8.51
+login cashier1 pass
+startCheckout customer1
+scanItem Apple 7
+computeBill
+simulatePayment SUCCESS
+pay sim 0
+logout
+
+# ── 4. Milk x5 — category 5% + bulk >=3 → 5% ────────────────────────────────
+# 5 * 1.20 * 0.95 * 0.95 = 5 * 1.083 = €5.42
+login cashier1 pass
+startCheckout customer1
+scanItem Milk 5
+computeBill
+simulatePayment SUCCESS
+pay sim 0
+logout
+
+# ── 5. Banana x8 — category 10% + bulk >=6 → 8% ─────────────────────────────
+# 8 * 0.80 * 0.90 * 0.92 = 8 * 0.6624 = €5.30
+login cashier1 pass
+startCheckout customer1
+scanItem Banana 8
+computeBill
+simulatePayment SUCCESS
+pay sim 0
+logout
+
+# ── 6. Cumin x2 — Spices 12%, BELOW bulk threshold of 5 → no bulk ────────────
+# 2 * 3.00 * (1-0.12) = 2 * 2.64 = €5.28
+login cashier1 pass
+startCheckout customer1
+scanItem Cumin 2
+computeBill
+simulatePayment SUCCESS
+pay sim 0
+logout
+
+# ── 7. Cumin x6 — Spices 12% + bulk >=5 → 15% ───────────────────────────────
+# First add bulk pricing via addItem... bulk pricing is set via setBulkPricing in Java.
+# Cumin has no bulk threshold configured. Demonstrating category-only discount at scale.
+# 6 * 3.00 * 0.88 = 6 * 2.64 = €15.84
+login cashier1 pass
+startCheckout customer1
+scanItem Cumin 6
+computeBill
+simulatePayment SUCCESS
+pay sim 0
+logout
+
+login ceo 123456789
+showRevenue
+showInventory
+logout

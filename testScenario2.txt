@@ -1,0 +1,78 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# testScenario2.txt — Dynamic delivery time slots and pricing (R10)
+# Author: Jennifer Farah — CentraleSupélec 2026
+#
+# What this tests:
+#   R10    : 2-hour delivery windows; slot selection; vehicle-capacity booking
+#   R10    : Peak-hour surcharge (+20%)
+#   R10    : Eco-friendly slot discount (−10% when address matches vicinity)
+#   R8/R8b : Delivery cost depends on weight and distance; plan discounts apply
+#
+# Three customers with different slots:
+#   Maxime → eco slot 3 (14:00-16:00, vicinity "pine"): eco −10% if addr matches
+#   Camille → peak slot 1 (10:00-12:00, +20%)
+#   Noah   → off-peak slot 0 (08:00-10:00); Prime plan → delivery 50% off
+# ─────────────────────────────────────────────────────────────────────────────
+
+listDeliverySlots
+
+login ceo 123456789
+registerCustomer Maxime  Leroy   maxime_l  "8 Pine Avenue Bordeaux"       passM
+# maxime_l → ID=2 → card 4000000000000002 / PIN 0000
+registerCustomer Camille Bernard camille_b "52 Boulevard Haussmann Paris"  passC
+# camille_b → ID=3 → card 4000000000000003 / PIN 0000
+registerCustomer Noah   Petit    noah_p    "23 Rue du Moulin Lille"        passN
+# noah_p   → ID=4 → card 4000000000000004 / PIN 0000
+logout
+
+# ── Maxime: eco slot — address contains "Pine" so eco −10% applies ────────────
+login maxime_l passM
+requestDelivery "8 Pine Avenue Bordeaux"
+selectDeliverySlot 3
+logout
+login cashier1 pass
+startCheckout maxime_l
+scanItem Chicken  2
+scanItem Spinach  4
+computeBill
+pay 4000000000000002 0000
+logout
+listDeliverySlots
+
+# ── Camille: peak slot 1 — +20% surcharge on delivery ────────────────────────
+login camille_b passC
+requestDelivery "52 Boulevard Haussmann Paris"
+selectDeliverySlot 1
+logout
+login cashier1 pass
+startCheckout camille_b
+scanItem Beef    1
+scanItem Yogurt  3
+computeBill
+pay 4000000000000003 0000
+logout
+listDeliverySlots
+
+# ── Noah: off-peak slot + Prime plan → delivery at 50% ───────────────────────
+login noah_p passN
+subscribeToPlan prime
+requestDelivery "23 Rue du Moulin Lille"
+selectDeliverySlot 0
+logout
+login cashier1 pass
+startCheckout noah_p
+scanItem Salmon  3
+scanItem Butter  2
+scanItem Rice    4
+# Salmon 3*12.50=37.50, Butter 2*2.20*0.95=4.18, Rice 4*1.20=4.80
+# Total after policies=46.48 < 50 → no prime item discount
+# Delivery: off-peak → base cost; prime pays 50%
+computeBill
+pay 4000000000000004 0000
+logout
+
+listDeliverySlots
+login ceo 123456789
+showRevenue
+showInventory
+logout

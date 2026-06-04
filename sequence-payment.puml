@@ -1,0 +1,89 @@
+@startuml
+skinparam dpi 300
+skinparam sequenceMessageAlign center
+skinparam sequenceArrowThickness 1.5
+skinparam sequenceParticipantBackgroundColor #F0F6FF
+skinparam sequenceParticipantBorderColor #004A8C
+skinparam sequenceArrowColor #004A8C
+skinparam sequenceLifeLineBorderColor #004A8C
+skinparam sequenceLifeLineBackgroundColor #DDEEFF
+skinparam noteBorderColor #004A8C
+skinparam noteBackgroundColor #FFFBE6
+skinparam shadowing false
+skinparam sequenceDividerBackgroundColor #E8F0FF
+skinparam sequenceGroupBackgroundColor #F5F8FF
+skinparam sequenceGroupBorderColor #004A8C
+skinparam responseMessageBelowArrow true
+
+participant "CLI\n(Cashier)" as CLI
+participant "CashRegister" as CR
+participant "POS" as POS
+participant "TAS" as TAS
+
+CLI -> CR : pay(cardNumber, pin)
+activate CR
+
+CR -> CR : computeBill()
+CR -> CR : stockStillAvailable()
+
+CR -> POS : readRegisteredCard(cardNumber)
+activate POS
+POS -> TAS : isRegisteredCard(cardNumber)
+activate TAS
+TAS --> POS : true / false
+deactivate TAS
+
+alt Card not registered
+  POS --> CR : null — UNREGISTERED_CARD
+  CR --> CLI : return false
+else Card registered
+  POS --> CR : CardPayment
+end
+deactivate POS
+
+CR -> POS : verifyPIN(card, pin)
+activate POS
+POS -> TAS : verifyPin(cardNumber, pin)
+activate TAS
+TAS --> POS : true / false
+deactivate TAS
+
+alt Wrong PIN
+  POS --> CR : false — wrong PIN
+  CR --> CLI : return false
+else PIN correct
+  POS --> CR : true
+end
+deactivate POS
+
+CR -> POS : requestAuthorisation(billAmount)
+activate POS
+POS -> TAS : openConnection(pos)
+activate TAS
+TAS --> POS : secure channel open
+
+POS -> TAS : authorise(pos, cardNumber, billAmount)
+note right of TAS : debit card holder\ncredit shop account
+
+alt Insufficient funds
+  TAS --> POS : false — insufficient funds
+  POS --> CR : false
+  CR --> CLI : return false
+else Authorised
+  TAS --> POS : true
+end
+
+POS -> TAS : closeConnection(pos)
+deactivate TAS
+POS --> CR : true (authorised)
+deactivate POS
+
+CR -> CR : inventory.decrement(items)\n[notifyObservers if threshold crossed]
+CR -> CR : deliverySlot.book(weight)
+CR -> CR : supermarket.addRevenue(bill)
+
+CR --> CLI : print receipt + transaction receipt
+note right of CR : cart cleared\npending delivery cleared
+
+deactivate CR
+@enduml

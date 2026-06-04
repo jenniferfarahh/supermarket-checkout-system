@@ -1,0 +1,106 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# testScenario5.txt — POS / TAS payment flows (R4, §2.5, §2.6)
+# Author: Jennifer Farah — CentraleSupélec 2026
+#
+# What this tests:
+#   §2.5/2.6: full TAS cycle — openConnection, authorise, debit/credit, close
+#   R4     : registered card read and verified; unknown card rejected
+#   R4     : card must belong to the current customer
+#   §2.5   : wrong PIN rejected; cart stays open for retry
+#   R4     : simulated INSUFFICIENT_FUNDS, AUTH_DENIED outcomes
+#   R4     : real insufficient-funds rejection via setTestCardBalance
+#   §2.5   : customer receipt preference (setReceiptPreference no)
+#   R9     : stock unchanged after any failed payment
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── 1. Normal successful payment — full TAS cycle ────────────────────────────
+login cashier1 pass
+startCheckout customer1
+scanItem Rice    2
+scanItem Turkey  1
+scanItem Yogurt  3
+# Rice 2*1.20=2.40, Turkey 1*8.00=8.00, Yogurt 3*1.80*0.95=5.13 → total=15.53
+computeBill
+pay 4000000000000001 0000
+logout
+
+# ── 2. Unknown card rejected; cart stays open; retry with correct card ────────
+login cashier1 pass
+startCheckout customer1
+scanItem Pork   1
+pay 9999000000000001 1234
+# UNREGISTERED_CARD — cart remains open
+pay 4000000000000001 0000
+# success
+logout
+
+# ── 3. Wrong PIN rejected; cart stays open; retry with correct PIN ────────────
+login cashier1 pass
+startCheckout customer1
+scanItem Baguette 3
+pay 4000000000000001 9999
+# wrong PIN — cart still active
+pay 4000000000000001 0000
+# success
+logout
+
+# ── 4. Registered card belonging to a different customer is rejected ──────────
+login ceo 123456789
+registerCustomer Emma Rousseau emma_r "5 Impasse des Lilas Nantes" passE
+# emma_r → ID=2 → card 4000000000000002 / PIN 0000
+logout
+login cashier1 pass
+startCheckout customer1
+scanItem Croissant 4
+pay 4000000000000002 0000
+# CARD DOES NOT BELONG TO customer1 — rejected
+pay 4000000000000001 0000
+# success with customer1's own card
+logout
+
+# ── 5. Simulated INSUFFICIENT_FUNDS and AUTH_DENIED — stock unchanged ─────────
+login cashier1 pass
+startCheckout customer1
+scanItem Salmon 1
+simulatePayment INSUFFICIENT_FUNDS
+pay sim 0
+simulatePayment AUTH_DENIED
+pay sim 0
+# both fail; cart still open; stock of Salmon unchanged
+simulatePayment SUCCESS
+pay sim 0
+# now succeeds
+logout
+
+# ── 6. Real insufficient funds via setTestCardBalance ────────────────────────
+login ceo 123456789
+setTestCardBalance 4000000000000001 2.00
+logout
+login cashier1 pass
+startCheckout customer1
+scanItem Beef 1
+# Beef costs €9.00 but card balance = €2.00 → TAS refuses
+pay 4000000000000001 0000
+# cart still active; use simulatePayment to close it
+simulatePayment SUCCESS
+pay sim 0
+logout
+
+# ── 7. Receipt preference — customer opts out of transaction receipt ──────────
+login ceo 123456789
+setTestCardBalance 4000000000000001 10000.00
+logout
+login customer1 pass
+setReceiptPreference no
+logout
+login cashier1 pass
+startCheckout customer1
+scanItem Spinach 3
+simulatePayment SUCCESS
+pay sim 0
+# receipt header prints but [POS RECEIPT] line must NOT appear
+logout
+
+login ceo 123456789
+showRevenue
+logout

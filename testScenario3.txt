@@ -1,0 +1,86 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# testScenario3.txt — Live inventory and perishable low-stock alerts (R9)
+# Author: Jennifer Farah — CentraleSupélec 2026
+#
+# What this tests:
+#   R9     : stock decremented only on successful payment
+#   R9     : Observer pattern — Manager and Supplier both notified
+#   R9     : Alert fires ONLY for perishable items (Meat / Dairy)
+#   R9     : [LOW] marker displayed in showInventory for any item below threshold
+#   R9     : configurable thresholds via setLowStockThreshold
+#   R9     : no alert before finalized sale; no alert after failed payment
+#   R6     : category discount (Dairy 5%) verified in bill
+#
+# Items and thresholds:
+#   Salmon  stock=25 threshold=6  → buy 20 → qty=5  → alert fires (Meat, perishable)
+#   Cream   stock=30 threshold=10 → buy 22 → qty=8  → alert fires (Dairy, perishable)
+#   Pasta   stock=60 threshold=15 → buy 47 → qty=13 → [LOW] shown, NO alert (not perishable)
+# ─────────────────────────────────────────────────────────────────────────────
+
+login ceo 123456789
+setLowStockThreshold Salmon 6
+setLowStockThreshold Cream  10
+setLowStockThreshold Pasta  15
+showInventory
+logout
+
+# ── Salmon: buy 20 → remaining 5 < threshold 6 → Manager + Supplier alert ────
+login cashier1 pass
+startCheckout customer1
+scanItem Salmon 20
+computeBill
+simulatePayment SUCCESS
+pay sim 0
+logout
+
+login ceo 123456789
+showInventory
+restock Salmon 30
+showInventory
+logout
+
+# ── Cream: buy 22 → remaining 8 < threshold 10 → Manager + Supplier alert ────
+login cashier1 pass
+startCheckout customer1
+scanItem Cream 22
+computeBill
+simulatePayment SUCCESS
+pay sim 0
+logout
+
+login ceo 123456789
+showInventory
+restock Cream 25
+showInventory
+logout
+
+# ── Pasta: buy 47 → remaining 13 < threshold 15 → [LOW] shown, NO alert ──────
+# (Pasta is DryGoods — not Meat or Dairy → not perishable)
+login cashier1 pass
+startCheckout customer1
+scanItem Pasta 47
+computeBill
+simulatePayment SUCCESS
+pay sim 0
+logout
+
+login ceo 123456789
+showInventory
+showRevenue
+logout
+
+# ── Extra: failed payment must NOT decrement stock or fire alerts ─────────────
+login ceo 123456789
+setLowStockThreshold Butter 3
+logout
+login cashier1 pass
+startCheckout customer1
+scanItem Butter 33
+# Butter stock=35, threshold=3 → buying 33 would leave 2 < 3
+simulatePayment INSUFFICIENT_FUNDS
+pay sim 0
+# stock must still be 35 — no alert fired
+logout
+login ceo 123456789
+showInventory
+logout

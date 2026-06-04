@@ -1,0 +1,292 @@
+@startuml
+skinparam dpi 300
+skinparam classAttributeIconSize 0
+skinparam classFontSize 11
+skinparam classBackgroundColor #F0F6FF
+skinparam classBorderColor #004A8C
+skinparam arrowColor #004A8C
+skinparam interfaceBackgroundColor #DDEEFF
+skinparam packageBackgroundColor #FAFAFA
+skinparam packageBorderColor #CCCCCC
+skinparam shadowing false
+
+' ── cli ──────────────────────────────────────────────────────────────────────
+package "supermarket.cli" {
+  class CLI {
+    - currentUser: User
+    - supermarket: Supermarket
+    + processCommand(String): void
+    + run(): void
+    + loadConfig(String): void
+    + runTest(String): void
+  }
+  class Main {
+    + main(String[]): void
+  }
+}
+
+' ── model.system ─────────────────────────────────────────────────────────────
+package "model.system" {
+  class Supermarket <<Singleton>> {
+    - instance: Supermarket {static}
+    - users: List<User>
+    - inventory: Inventory
+    - tas: TAS
+    - pos: POS
+    - cashRegister: CashRegister
+    - plans: Map<String, PricingStrategy>
+    - deliverySlots: List<DeliverySlot>
+    + getInstance(): Supermarket {static}
+    + resetInstance(): void {static}
+    + setup(): void
+    + registerCustomer(...): Customer
+    + subscribeCustomerToPlan(...): boolean
+    + definePlan(...): void
+    + showRevenue(): double
+  }
+}
+
+' ── model.user ───────────────────────────────────────────────────────────────
+package "model.user" {
+  abstract class User {
+    # username: String
+    # password: String
+    + checkPassword(String): boolean
+  }
+  class Manager
+  class Cashier
+  class Customer {
+    - customerID: int
+    - plan: PricingStrategy
+    - payment: PaymentMethod
+    - pendingDeliveryAddress: String
+    + subscribeToPlan(PricingStrategy): void
+    + requestDelivery(String): void
+    + clearPendingDelivery(): void
+  }
+  Manager --|> User
+  Cashier --|> User
+  Customer --|> User
+}
+
+' ── model.pricing ────────────────────────────────────────────────────────────
+package "model.pricing" {
+  interface PricingStrategy {
+    + applyDiscount(double): double
+    + applyDeliveryDiscount(double): double
+    + getAnnualFee(): double
+  }
+  class NormalPlan
+  class PrimePlan {
+    - THRESHOLD: double = 50.0
+    - DISCOUNT: double = 0.20
+  }
+  class PlatinumPlan {
+    - DISCOUNT: double = 0.30
+  }
+  class ConfigurablePlan {
+    - name: String
+    - annualFee: double
+    - itemDiscountPercent: double
+    - minimumBill: double
+    - deliveryDiscountPercent: double
+  }
+  NormalPlan ..|> PricingStrategy
+  PrimePlan ..|> PricingStrategy
+  PlatinumPlan ..|> PricingStrategy
+  ConfigurablePlan ..|> PricingStrategy
+}
+
+' ── model.item ───────────────────────────────────────────────────────────────
+package "model.item" {
+  abstract class Item {
+    - name: String
+    - price: double
+    - weight: double
+    - bulkThreshold: int
+    - bulkDiscountPct: double
+    + accept(ShoppingCartVisitor): double
+    + applyBulkDiscount(double, int): double
+  }
+  class FruitVegetables
+  class Dairy
+  class Meat
+  class GenericItem {
+    - categoryName: String
+  }
+  class Cart {
+    - lines: List<CartLine>
+    - delivery: Delivery
+    + addItem(Item, int): void
+    + computeTotal(): double
+    + applyVisitor(ShoppingCartVisitor): double
+    + getTotalWeight(): double
+  }
+  class CartLine {
+    - item: Item
+    - quantity: int
+    + getSubtotal(): double
+  }
+  FruitVegetables --|> Item
+  Dairy --|> Item
+  Meat --|> Item
+  GenericItem --|> Item
+  Cart "1" *-- "many" CartLine
+}
+
+' ── model.visitor ────────────────────────────────────────────────────────────
+package "model.visitor" {
+  interface ShoppingCartVisitor {
+    + visit(FruitVegetables): double
+    + visit(Dairy): double
+    + visit(Meat): double
+    + visit(GenericItem): double
+  }
+  class CategoryDiscountVisitor {
+    - discounts: Map<String, Double>
+    + setDiscount(String, double): void
+    + getDiscount(String): double
+  }
+  CategoryDiscountVisitor ..|> ShoppingCartVisitor
+}
+
+' ── model.inventory ──────────────────────────────────────────────────────────
+package "model.inventory" {
+  interface Observable {
+    + addObserver(Observer): void
+    + removeObserver(Observer): void
+    + notifyObservers(Item): void
+  }
+  class Inventory {
+    - entries: List<InventoryEntry>
+    - observers: List<Observer>
+    + decrement(Item, int): void
+    + restock(Item, int): void
+    + hasSufficientStock(Item, int): boolean
+    + showStock(): void
+  }
+  class InventoryEntry {
+    - item: Item
+    - quantity: int
+    - threshold: int
+    + isPerishable(): boolean
+    + isBelowThreshold(): boolean
+  }
+  Inventory ..|> Observable
+  Inventory "1" *-- "many" InventoryEntry
+}
+
+' ── model.observer ───────────────────────────────────────────────────────────
+package "model.observer" {
+  interface Observer {
+    + update(Item, int): void
+  }
+  class Supplier {
+    - name: String
+  }
+  Supplier ..|> Observer
+  Manager ..|> Observer
+}
+
+' ── model.register ───────────────────────────────────────────────────────────
+package "model.register" {
+  class CashRegister {
+    - currentCustomer: Customer
+    - currentCart: Cart
+    + startCheckout(Customer): boolean
+    + scanItem(Item, int): boolean
+    + computeBill(): double
+    + pay(String, String): boolean
+  }
+  class POS {
+    - currentCard: CardPayment
+    - forcedOutcome: PaymentOutcome
+    + readRegisteredCard(String): CardPayment
+    + verifyPIN(CardPayment, String): boolean
+    + requestAuthorisation(double): boolean
+    + simulateOutcome(PaymentOutcome): void
+  }
+  class TAS {
+    - accounts: Map<String, BankAccount>
+    - shopBalance: double
+    + registerCard(String, String, double): void
+    + openConnection(POS): boolean
+    + authorise(POS, String, double): boolean
+    + closeConnection(POS): void
+  }
+}
+
+' ── model.payment ────────────────────────────────────────────────────────────
+package "model.payment" {
+  interface PaymentMethod {
+    + pay(double): boolean
+  }
+  class CardPayment {
+    - cardNumber: String
+    - pin: String
+  }
+  enum PaymentOutcome {
+    SUCCESS
+    INSUFFICIENT_FUNDS
+    PIN_WRONG
+    AUTH_DENIED
+  }
+  CardPayment ..|> PaymentMethod
+}
+
+' ── model.delivery ───────────────────────────────────────────────────────────
+package "model.delivery" {
+  interface DeliveryStrategy {
+    + computeCost(double, double, double, DeliverySlot): double
+  }
+  class LightDelivery
+  class MediumDelivery {
+    - fixedCost: double = 20.0
+    - percentage: double = 0.05
+  }
+  class HeavyDelivery
+  class Delivery {
+    - weight: double
+    - distance: double
+    - address: String
+    + create(...): Delivery {static}
+    + computeCost(double): double
+  }
+  class DeliverySlot {
+    - timeWindow: String
+    - availableCapacity: double
+    - isPeakHour: boolean
+    - isEcoFriendly: boolean
+    + canFit(double): boolean
+    + book(double): void
+  }
+  LightDelivery ..|> DeliveryStrategy
+  MediumDelivery ..|> DeliveryStrategy
+  HeavyDelivery ..|> DeliveryStrategy
+  Delivery --> DeliveryStrategy
+  Delivery --> DeliverySlot
+}
+
+' ── Key relationships ─────────────────────────────────────────────────────────
+Supermarket --> CashRegister
+Supermarket --> Inventory
+Supermarket --> TAS
+Supermarket --> POS
+Supermarket --> CategoryDiscountVisitor
+Supermarket "1" o-- "many" User
+
+CashRegister --> POS
+CashRegister --> Inventory
+CashRegister --> Cart
+CashRegister --> CategoryDiscountVisitor
+
+Customer --> PricingStrategy
+Customer --> PaymentMethod
+
+POS --> TAS
+
+Inventory --> Observer : notifies
+
+CLI --> Supermarket
+
+@enduml

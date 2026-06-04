@@ -1,0 +1,217 @@
+/* ═══════════════════════════════════════════════════════════════
+   Supermarket Checkout System — JaCoCo Coverage Report Theme
+   CentraleSupélec 2026 — Jennifer Farah
+   ═══════════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+/* ── Reset & base ──────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif !important;
+  background: #f0f4ff !important;
+  color: #1a1a2e !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* ── Top banner ────────────────────────────────────────────────── */
+body::before {
+  content: 'Supermarket Checkout System  ·  CentraleSupélec 2026  ·  Jennifer Farah';
+  display: block;
+  background: linear-gradient(90deg, #004A8C 0%, #0077cc 100%);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.6px;
+  padding: 11px 24px;
+  text-align: center;
+  box-shadow: 0 2px 8px rgba(0,74,140,0.25);
+}
+
+/* ── Page wrapper ──────────────────────────────────────────────── */
+body > div#content,
+body > table,
+.footer {
+  max-width: 1100px;
+  margin-left: auto !important;
+  margin-right: auto !important;
+}
+
+/* ── Headings ──────────────────────────────────────────────────── */
+h1 {
+  color: #004A8C !important;
+  font-size: 26px !important;
+  font-weight: 700 !important;
+  border-bottom: 3px solid #004A8C !important;
+  padding: 24px 24px 12px !important;
+  margin: 0 !important;
+  background: white;
+  letter-spacing: -0.3px;
+}
+
+h2, h3 {
+  color: #004A8C !important;
+  font-weight: 600 !important;
+}
+
+/* ── Breadcrumb ────────────────────────────────────────────────── */
+.breadcrumb {
+  background: white !important;
+  border-bottom: 2px solid #dce8f5 !important;
+  padding: 9px 24px !important;
+  font-size: 13px !important;
+  color: #555 !important;
+}
+
+/* ── Main coverage table ───────────────────────────────────────── */
+#coveragetable {
+  width: calc(100% - 48px) !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  background: white !important;
+  border-radius: 12px !important;
+  box-shadow: 0 4px 24px rgba(0,74,140,0.10) !important;
+  overflow: hidden !important;
+  margin: 24px 24px 16px !important;
+  font-size: 13px !important;
+}
+
+/* Header row */
+#coveragetable thead td,
+#coveragetable thead th {
+  background: linear-gradient(135deg, #004A8C 0%, #0066bb 100%) !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+  font-size: 11px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.6px !important;
+  padding: 13px 10px !important;
+  border: none !important;
+  white-space: nowrap;
+}
+
+/* Body rows */
+#coveragetable tbody tr {
+  border-bottom: 1px solid #eef2ff !important;
+  transition: background 0.12s;
+}
+
+#coveragetable tbody tr:nth-child(even) {
+  background: #f7faff !important;
+}
+
+#coveragetable tbody tr:hover {
+  background: #e4edff !important;
+}
+
+/* Footer / totals row */
+#coveragetable tfoot td,
+#coveragetable tfoot tr td {
+  background: #f0f5ff !important;
+  font-weight: 700 !important;
+  color: #004A8C !important;
+  border-top: 2px solid #004A8C !important;
+  padding: 11px 10px !important;
+}
+
+/* Cells */
+#coveragetable td {
+  padding: 9px 10px !important;
+  vertical-align: middle !important;
+}
+
+/* ── Links ─────────────────────────────────────────────────────── */
+a {
+  color: #004A8C !important;
+  text-decoration: none !important;
+  font-weight: 500 !important;
+}
+a:hover {
+  color: #0066cc !important;
+  text-decoration: underline !important;
+}
+
+/* ── Coverage bars ─────────────────────────────────────────────── */
+/* Green = covered */
+.bar span:first-child {
+  background: linear-gradient(90deg, #16a34a, #22c55e) !important;
+  border-radius: 4px 0 0 4px !important;
+  min-height: 10px !important;
+}
+/* Red = missed */
+.bar span:last-child {
+  background: linear-gradient(90deg, #dc2626, #f87171) !important;
+  border-radius: 0 4px 4px 0 !important;
+  min-height: 10px !important;
+}
+/* Bar container */
+.bar {
+  border-radius: 4px !important;
+  overflow: hidden !important;
+  height: 10px !important;
+  min-width: 60px !important;
+  background: #e5e7eb !important;
+  display: flex !important;
+}
+
+/* ── Number cells ──────────────────────────────────────────────── */
+.ctr1, .ctr2 {
+  text-align: right !important;
+  font-family: 'JetBrains Mono', 'Courier New', monospace !important;
+  font-size: 12px !important;
+  color: #555 !important;
+}
+
+/* ── Percentage badges ─────────────────────────────────────────── */
+td[class*="cov"] {
+  font-weight: 600 !important;
+  font-size: 13px !important;
+}
+
+/* ── Source view (class detail pages) ─────────────────────────── */
+pre.source {
+  font-family: 'JetBrains Mono', 'Courier New', monospace !important;
+  font-size: 12.5px !important;
+  line-height: 1.6 !important;
+  background: #1e1e2e !important;
+  color: #cdd6f4 !important;
+  border-radius: 8px !important;
+  padding: 16px !important;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.2) !important;
+  margin: 16px 24px !important;
+}
+
+/* covered line */
+span.fc { background: rgba(34,197,94,0.25) !important; }
+/* not covered line */
+span.nc { background: rgba(239,68,68,0.30) !important; }
+/* partially covered */
+span.pc { background: rgba(234,179,8,0.30) !important; }
+
+/* Line numbers */
+.nr {
+  color: #6c7086 !important;
+  user-select: none;
+  padding-right: 12px !important;
+  border-right: 1px solid #313244 !important;
+  margin-right: 12px !important;
+}
+
+/* ── Footer ────────────────────────────────────────────────────── */
+.footer {
+  color: #888 !important;
+  font-size: 11px !important;
+  text-align: center !important;
+  padding: 18px 24px !important;
+  border-top: 1px solid #dce8f5 !important;
+  background: white !important;
+  margin-top: 8px !important;
+}
+
+/* ── Scrollbar (WebKit) ────────────────────────────────────────── */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: #f0f4ff; }
+::-webkit-scrollbar-thumb { background: #004A8C; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #0066cc; }

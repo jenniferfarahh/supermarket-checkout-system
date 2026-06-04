@@ -1,0 +1,93 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# testScenario1.txt — Full checkout workflow: Prime plan, delivery, retry
+# Author: Jennifer Farah — CentraleSupélec 2026
+#
+# What this tests:
+#   R1-R2  : checkout lifecycle (startCheckout → scanItem → computeBill → pay)
+#   R5     : Prime 20% discount applied only when total >= €50
+#   R7/R8b : delivery requested; Prime pays 50% of delivery cost
+#   R4/§2.5: real POS/TAS flow — card read, PIN verified, debit and credit
+#   R9     : inventory decremented after payment; revenue accumulated
+#   R5     : Platinum 30% discount applied regardless of total
+#   Retry  : failed payment leaves cart open; successful retry closes it
+#
+# Pre-computed expected bills:
+#   Sophie  items after policies: €54.86  >= €50 → prime 20% → €43.89
+#           + LightDelivery €15.00 × 50% prime → €7.50   TOTAL: €51.39
+#   Hugo    items after policies: €41.93        → platinum 30% → €29.35 (free delivery)
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── 1. Manager registers two customers ───────────────────────────────────────
+login ceo 123456789
+registerCustomer Sophie  Marchand  sophie_m  "3 Rue de la Paix Paris"     passS
+# sophie_m → customer ID=2 → card 4000000000000002 / PIN 0000
+registerCustomer Hugo    Garnier   hugo_g    "17 Avenue Victor Hugo Lyon"  passH
+# hugo_g   → customer ID=3 → card 4000000000000003 / PIN 0000
+showRevenue
+logout
+
+# ── 2. Sophie subscribes to Prime (€50 annual fee charged immediately) ───────
+login sophie_m passS
+subscribeToPlan prime
+requestDelivery "3 Rue de la Paix Paris"
+logout
+
+# ── 3. Cashier checks out Sophie ─────────────────────────────────────────────
+login cashier1 pass
+startCheckout sophie_m
+scanItem Salmon      3
+scanItem Butter      4
+scanItem Pasta       3
+scanItem Strawberry  2
+# Salmon 3 * 12.50       = 37.50  (no meat discount)
+# Butter 4 * 2.20 * 0.95 =  8.36  (5% dairy)
+# Pasta  3 * 1.50        =  4.50  (no DryGoods discount set)
+# Strawberry 2 * 2.50*0.90 =  4.50  (10% FruitVeg)
+# Subtotal after policies = 54.86 >= 50 → prime 20% → 43.89 + delivery (50% off)
+computeBill
+pay 4000000000000002 0000
+logout
+
+# ── 4. Manager checks revenue and inventory ───────────────────────────────────
+login ceo 123456789
+showRevenue
+showInventory
+logout
+
+# ── 5. Hugo subscribes to Platinum (€200 annual fee) ─────────────────────────
+login hugo_g passH
+subscribeToPlan platinum
+requestDelivery "17 Avenue Victor Hugo Lyon"
+logout
+
+# ── 6. Cashier checks out Hugo ───────────────────────────────────────────────
+login cashier1 pass
+startCheckout hugo_g
+scanItem Beef     4
+scanItem Cream    3
+scanItem Baguette 2
+# Beef    4 * 9.00        = 36.00  (no meat discount)
+# Cream   3 * 1.50 * 0.95 =  4.27  (5% dairy)
+# Baguette 2 * 0.90 * 0.92 = 1.66  (8% bakery)
+# Subtotal 41.93 → platinum 30% always → 29.35; delivery FREE for platinum
+computeBill
+pay 4000000000000003 0000
+logout
+
+# ── 7. Final revenue summary ─────────────────────────────────────────────────
+login ceo 123456789
+showRevenue
+showInventory
+logout
+
+# ── 8. Failed payment → cart survives → retry succeeds ───────────────────────
+login cashier1 pass
+startCheckout customer1
+scanItem Tomato  3
+scanItem Yogurt  2
+simulatePayment INSUFFICIENT_FUNDS
+pay 4000000000000001 0000
+# cart is still open; retry with forced success
+simulatePayment SUCCESS
+pay sim 0
+logout

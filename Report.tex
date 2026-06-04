@@ -1,0 +1,1115 @@
+\documentclass[12pt,a4paper]{article}
+
+% ── Packages ─────────────────────────────────────────────────────────────────
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{geometry}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{microtype}
+\usepackage{parskip}
+\usepackage{float}
+\usepackage{caption}
+\usepackage{lmodern}
+\usepackage{mdframed}
+\usepackage{tikz}
+\usepackage{pdflscape}
+\usepackage{seqsplit}   % allows long monospace tokens to break anywhere
+\setlength{\emergencystretch}{3em} % fallback: stretch spaces before overfull
+\usetikzlibrary{positioning, arrows.meta, shapes.geometric,
+                fit, backgrounds, calc, shadows}
+
+% ── Page layout ───────────────────────────────────────────────────────────────
+\geometry{a4paper, top=2.5cm, bottom=2.5cm, left=2.5cm, right=2.5cm}
+
+% ── Colours ───────────────────────────────────────────────────────────────────
+\definecolor{cs-blue}{RGB}{0,74,140}
+\definecolor{cs-dark}{RGB}{0,45,90}
+\definecolor{cs-gray}{RGB}{100,100,100}
+\definecolor{code-bg}{RGB}{248,248,250}
+\definecolor{code-frame}{RGB}{210,220,235}
+\definecolor{pass-green}{RGB}{0,120,0}
+\definecolor{fail-red}{RGB}{180,0,0}
+\definecolor{box-bg}{RGB}{240,246,255}
+\definecolor{placeholder-bg}{RGB}{245,248,252}
+
+% ── Hyperref ──────────────────────────────────────────────────────────────────
+\hypersetup{
+  colorlinks=true,
+  linkcolor=cs-blue,
+  urlcolor=cs-blue,
+  pdftitle={Supermarket Checkout System -- Project Report},
+  pdfauthor={Jennifer Farah},
+}
+
+% ── Header / footer ───────────────────────────────────────────────────────────
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\textcolor{cs-gray}{Supermarket Checkout System}}
+\fancyhead[R]{\small\textcolor{cs-gray}{Jennifer Farah --- CentraleSupélec 2026}}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ── Section formatting ────────────────────────────────────────────────────────
+\titleformat{\section}
+  {\large\bfseries\color{cs-blue}}{\thesection}{1em}{}
+  [\color{cs-blue}\titlerule]
+\titleformat{\subsection}
+  {\normalsize\bfseries\color{cs-blue}}{\thesubsection}{1em}{}
+\titleformat{\subsubsection}
+  {\normalsize\bfseries\color{cs-dark}}{}{0em}{}
+
+% ── Code listings ─────────────────────────────────────────────────────────────
+\lstdefinestyle{cli}{
+  basicstyle=\ttfamily\small,
+  backgroundcolor=\color{code-bg},
+  frame=single, rulecolor=\color{code-frame},
+  breaklines=true, showstringspaces=false,
+}
+\lstdefinestyle{uml}{
+  basicstyle=\ttfamily\footnotesize,
+  backgroundcolor=\color{box-bg},
+  frame=single, rulecolor=\color{cs-blue!40},
+  breaklines=false, showstringspaces=false,
+}
+
+% ── Column helpers ────────────────────────────────────────────────────────────
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+
+% ── Helper macros ─────────────────────────────────────────────────────────────
+\newcommand{\req}[1]{\textbf{\textcolor{cs-blue}{#1}}}
+\newcommand{\cls}[1]{\texttt{\seqsplit{#1}}}
+\newcommand{\cmd}[1]{\texttt{#1}}
+\newcommand{\passmark}{\textcolor{pass-green}{\textbf{PASS}}}
+\newcommand{\failmark}{\textcolor{fail-red}{\textbf{FAIL}}}
+
+% ── Pattern summary box ───────────────────────────────────────────────────────
+\newmdenv[
+  linecolor=cs-blue!35,
+  backgroundcolor=box-bg,
+  roundcorner=5pt,
+  innerleftmargin=12pt, innerrightmargin=12pt,
+  innertopmargin=10pt, innerbottommargin=10pt,
+  linewidth=1pt,
+  breakable,
+]{patternbox}
+
+% ── Screenshot placeholder ────────────────────────────────────────────────────
+% \screenshot{Caption}{Instruction}  — use inside normal text/sections
+% \screenshotcover{Instruction}      — use inside titlepage (no figure/caption)
+\newcommand{\screenshot}[2]{%
+  \begin{figure}[H]
+    \centering
+    \begin{mdframed}[
+      linecolor=cs-blue!25, backgroundcolor=placeholder-bg,
+      roundcorner=6pt,
+      innertopmargin=20pt, innerbottommargin=20pt,
+      innerleftmargin=16pt, innerrightmargin=16pt,
+      linewidth=1.2pt,
+    ]
+      \centering
+      {\color{cs-blue!50}\large$\oplus$}\\[5pt]
+      {\color{cs-blue!70}\bfseries\small SCREENSHOT PLACEHOLDER}\\[5pt]
+      {\color{cs-gray}\itshape\small #2}
+    \end{mdframed}
+    \caption{#1}
+  \end{figure}%
+}
+% Titlepage-safe version (no figure environment, no caption number)
+\newcommand{\screenshotcover}[1]{%
+  \begin{mdframed}[
+    linecolor=cs-blue!25, backgroundcolor=placeholder-bg,
+    roundcorner=6pt,
+    innertopmargin=16pt, innerbottommargin=16pt,
+    innerleftmargin=16pt, innerrightmargin=16pt,
+    linewidth=1.2pt,
+  ]
+    \centering
+    {\color{cs-blue!50}\large$\oplus$}\\[4pt]
+    {\color{cs-blue!70}\bfseries\small SCREENSHOT PLACEHOLDER}\\[4pt]
+    {\color{cs-gray}\itshape\small #1}
+  \end{mdframed}%
+}
+
+% ═════════════════════════════════════════════════════════════════════════════
+\begin{document}
+
+% ── Cover page ────────────────────────────────────────────────────────────────
+\begin{titlepage}
+  \centering
+  \vspace*{1cm}
+
+  \includegraphics[width=0.42\textwidth]{logo.png}\\[0.8cm]
+  {\scshape\large CentraleSupélec --- Software Engineering Project 2026\par}
+  \vspace{0.5cm}
+  \textcolor{cs-blue}{\rule{0.6\textwidth}{2pt}}\\[0.8cm]
+
+  {\Huge\bfseries\color{cs-blue} Supermarket Checkout System\par}
+  \vspace{0.5cm}
+  {\large\color{cs-gray} Project Report\par}
+  \vspace{1.5cm}
+
+  \begin{tabular}{@{}ll}
+    \textbf{Author}      & Jennifer Farah \\[5pt]
+    \textbf{Email}       & jennifer.farah@student-cs.fr \\[5pt]
+    \textbf{Course}      & Software Engineering \\[5pt]
+    \textbf{Date}        & June 4, 2026 \\[5pt]
+    \textbf{Language}    & Java 17 \\[5pt]
+    \textbf{Build}       & Apache Maven 3.x \\[5pt]
+    \textbf{JUnit tests} & 306 test methods --- 16 test classes \\[5pt]
+    \textbf{Scenarios}   & 6 reproducible test-scenario files \\[5pt]
+    \textbf{Repository}  & \href{https://github.com/jenniferfarahh/supermarket-checkout-system}%
+                           {\texttt{github.com/jenniferfarahh/supermarket-checkout-system}} \\
+  \end{tabular}
+
+  \vfill
+  \textcolor{cs-blue}{\rule{0.6\textwidth}{0.8pt}}\\[0.5cm]
+  {\small\color{cs-gray}
+    Repository contains: Java source \textbar{} 306 JUnit tests \textbar{}
+    6 scenario files \textbar{} \texttt{my\_supermarket.ini} \textbar{} this report}
+\end{titlepage}
+
+% ── Table of contents ─────────────────────────────────────────────────────────
+\tableofcontents
+\clearpage
+
+% =============================================================================
+\section{Introduction}
+% =============================================================================
+
+This report documents the design and implementation of the \textbf{Supermarket
+Checkout System}, a Java~17 command-line application built for the Software
+Engineering course at CentraleSupélec. The system covers requirements R1--R10
+and their ``b'' variants --- from basic checkout billing and bank-card payment
+to customer discount plans, home delivery with time-slot logistics, real-time
+inventory management, and Observer-based low-stock alerts.
+
+When I first read the requirements, my instinct was to write one large class
+that would handle everything: parse the command, compute the bill, charge the
+card, update the stock. That approach collapsed almost immediately when I tried
+to write the first JUnit test and realised I could not test the discount logic
+without simulating a terminal session. That early failure forced me to think
+seriously about separation of concerns before writing a single line of
+production code.
+
+The architecture ended up resting on three principles I applied from the start
+rather than retrofitted later. First, \textbf{strict CLI/domain separation}:
+the command-line layer contains no business logic and only translates text into
+method calls, which meant every domain class could be tested directly. Second,
+\textbf{design patterns as first-class decisions}: I chose Strategy, Visitor,
+Observer, and Singleton specifically because the ``b'' requirements --- R5b,
+R6b --- made it obvious that new plan types and new item categories had to be
+addable without touching existing code. Third, \textbf{domain-layer
+validation}: I put every constraint check (negative prices, invalid discount
+percentages, duplicate usernames) inside the domain classes rather than the
+CLI, after discovering early on that a constraint enforced only in the CLI
+would silently bypass if I called domain methods directly from JUnit.
+
+The result satisfies all ten requirements, is covered by 306 JUnit~5 tests
+(89\% instruction coverage, 72\% branch coverage), and includes six
+reproducible test-scenario files that exercise the system end-to-end.
+
+The remainder of this report is structured as follows. Section~\ref{sec:arch}
+describes the key architectural decisions and how each maps to the requirements.
+Section~\ref{sec:patterns} details the four design patterns applied, the problem
+each one solves, and its concrete realisation in the code. Section~\ref{sec:analysis}
+provides a critical analysis of the advantages and limitations of the solution.
+Sections~\ref{sec:uml}--\ref{sec:seq} present the UML diagrams. Section~\ref{sec:testing}
+documents the configuration file, test scenarios, and JUnit test suite.
+Section~\ref{sec:howtorun} explains how to build and run the project. Section~\ref{sec:workload}
+presents the workload. Section~\ref{sec:conclusion} concludes the report.
+
+\clearpage
+
+% =============================================================================
+\section{Architecture and Design Decisions}
+\label{sec:arch}
+% =============================================================================
+
+\subsection{Two-Layer Separation: CLI and Domain Model}
+
+My first working prototype had the discount computation sitting inside the same
+method that parsed the \cmd{computeBill} command. It worked, but writing a test
+for it required constructing a fake input stream, which felt wrong. I split the
+code: the \cls{CLI} class now does nothing except parse arguments and call
+domain methods; all business logic lives in \cls{Supermarket} and its
+collaborators. The payoff was immediate --- I could write a \cls{CashRegisterTest}
+that calls \cls{computeBill()} directly, no CLI involved.
+
+The \cls{Supermarket} class acts as a coordinator that hides the complexity of
+\cls{CashRegister}, \cls{POS}, \cls{TAS}, \cls{Inventory}, and
+\cls{CategoryDiscountVisitor} from the CLI layer. A dedicated
+\cls{resetInstance()} method destroys the Singleton and resets all counters,
+giving every test class a clean slate. Without that method, tests would have
+leaked state into each other whenever they were run in a different order ---
+something I learned the hard way during an early test run where the customer
+ID counter was wrong because a previous test had created extra customers.
+
+\subsection{Authentication and Role-Based Access Control}
+
+Role verification is enforced inside the CLI through a \cls{requireRole()} helper
+that checks the type of the \cls{currentUser} before any business method is
+called. Three roles are defined --- \cls{Manager}, \cls{Cashier}, and
+\cls{Customer} --- each as a distinct subclass of the abstract \cls{User} class.
+A cashier attempting to invoke \cmd{showInventory} is rejected immediately with
+an \texttt{Access denied} message before any domain method executes. Conversely,
+a manager attempting to invoke \cmd{scanItem} is equally blocked. Commands
+\cmd{help}, \cmd{runTest}, and \cmd{listDeliverySlots} require no login, as
+specified.
+
+\subsection{The Bill Computation Pipeline (R5, R6)}
+
+Getting the order of discount application right took more iterations than I
+expected. My first version applied the customer plan discount \emph{before}
+the category discounts, which produced subtly wrong results: a Prime customer
+buying items on a 10\% vegetable sale was seeing the 20\% Prime discount
+applied to the full price and then the category discount on top, instead of the
+other way around. The correct pipeline --- which I verified manually against
+several test cases --- is as follows:
+
+\begin{enumerate}[leftmargin=2.5cm]
+  \item \textbf{Raw catalogue total} --- \cls{Cart.computeTotal()} sums each
+        item's unit price multiplied by quantity, without any reduction.
+  \item \textbf{Category and bulk discounts} (R3, R6) ---
+        \cls{Cart.applyVisitor(\allowbreak{}categoryDiscount\allowbreak{}Visitor)}
+        dispatches each item through the \cls{CategoryDiscountVisitor}, which applies the configured
+        per-category percentage reduction (e.g.\ 10\% on fruit and vegetables,
+        5\% on dairy). Bulk pricing is applied within the same pass: if the
+        scanned quantity meets or exceeds the item's configured bulk threshold,
+        \cls{Item.applyBulkDiscount()} reduces the per-unit price further.
+  \item \textbf{Customer plan discount} (R5) ---
+        \cls{customer.getPlan().applyDiscount(subtotal)} applies the tier
+        discount through the \cls{PricingStrategy} interface. \cls{PrimePlan}
+        applies 20\% only when the subtotal after step 2 is at least \euro50;
+        \cls{PlatinumPlan} applies 30\% unconditionally.
+  \item \textbf{Delivery fee with plan discount} (R8, R8b) --- if the customer
+        previously registered a delivery address, \cls{Delivery.create()}
+        selects the appropriate strategy (light, medium, or refuses above 50~kg),
+        computes the base fee applying peak and eco-slot modifiers, and then
+        passes the result to \cls{plan.applyDeliveryDiscount()}: prime customers
+        pay 50\%; platinum customers pay nothing.
+\end{enumerate}
+
+This ordering guarantees that category reductions are computed on raw item
+prices, the customer plan discount is applied to the already-reduced subtotal,
+and the delivery fee is computed on the post-plan item total --- a deliberate
+design decision explained further in Section~\ref{sec:patterns}.
+
+\subsection{POS / TAS Payment Architecture (R4, §2.5--2.6)}
+
+Payment is handled by a dedicated \cls{POS} class that communicates with the
+\cls{TAS} (Transaction Authorisation System). The POS maintains a reference to
+the TAS and is registered as a client at construction time. When \cls{pay()} is
+called, the following steps execute in strict order: the POS reads and validates
+the card (rejecting unknown cards immediately); the cash register verifies the
+card belongs to the current customer; the POS verifies the PIN against the TAS
+registry; the POS opens a secure connection to the TAS; the TAS checks the
+account balance, debits the card holder, and credits the shop account; the TAS
+closes the connection. Only on full success does the system decrement the
+inventory, book the delivery slot, add revenue, and print the receipt. Any
+failure at any step returns \texttt{false}, leaves the cart open, and leaves the
+inventory untouched. A \cmd{simulatePayment} command forces a deterministic
+outcome for reproducible unhappy-path test scenarios.
+
+\subsection{Delivery Logistics (R7, R8, R10)}
+
+Home delivery extends the base R7/R8 logic with dynamic time-slot management.
+Each \cls{DeliverySlot} carries a two-hour time window, a vehicle capacity in
+kilograms, a peak-hour flag, and an optional eco-vicinity keyword. When a
+customer selects a slot, the system stores it as a pending request on the
+\cls{Customer} object. At bill computation, \cls{Delivery.create()} selects the
+delivery strategy based on cart weight and distance: light (weight $<$ 10~kg and
+distance $<$ 30~km), medium, or heavy (refused above 50~kg). Peak-hour slots add
+20\% to the base fee; eco-friendly slots reduce it by 10\% when the delivery
+address contains the slot's vicinity keyword. Slot capacity is booked only after
+a successful payment, preventing overbooking.
+
+\clearpage
+
+% =============================================================================
+\section{Design Patterns}
+\label{sec:patterns}
+% =============================================================================
+
+\subsection{Singleton --- \cls{Supermarket}}
+
+\begin{patternbox}
+\textbf{Problem solved:} Every subsystem --- users, inventory, TAS, POS,
+CashRegister, plans, delivery slots --- needs access to shared state. Passing
+references through constructors all the way from \cls{Main} down to
+\cls{CashRegister} quickly became unmanageable in early prototypes.\\[4pt]
+\textbf{Solution:} \cls{Supermarket.getInstance()} returns the one system
+instance. A \cls{resetInstance()} method wipes it completely and resets the
+customer ID counter, which was essential for making tests independent --- the
+auto-generated card number \texttt{4000000000000001} only appears predictably
+if the counter resets between tests.\\[4pt]
+\textbf{Limitation I accepted:} The Singleton makes truly parallel test
+execution impossible because all tests share the same counter. I considered
+dependency injection as an alternative but decided the added complexity was not
+justified for a single-user CLI application.\\[4pt]
+\textbf{Satisfies:} system-wide state coordination.
+\end{patternbox}
+
+\subsection{Strategy --- \cls{PricingStrategy} (R5, R5b, R8b)}
+\label{sec:strat-pricing}
+
+\begin{patternbox}
+\textbf{Problem solved:} I initially wrote a three-branch \texttt{if/else}
+inside \cls{computeBill()} to handle Normal, Prime, and Platinum. It worked
+until I read R5b --- the owner must be able to add new plans without changing
+code. That meant the three branches would become four, then five, with every
+change requiring a retest of the entire billing pipeline. I threw that version
+away and defined the \cls{PricingStrategy} interface instead.\\[6pt]
+\textbf{Interface:}
+\begin{lstlisting}[style=cli]
+PricingStrategy
+  + applyDiscount(double price)        : double
+  + applyDeliveryDiscount(double cost) : double
+  + getAnnualFee()                     : double
+\end{lstlisting}
+\textbf{Concrete classes:}
+\begin{itemize}[noitemsep]
+  \item \cls{NormalPlan} --- passes amounts through unchanged; zero annual fee.
+  \item \cls{PrimePlan} --- applies 20\% when total $\geq$ \euro50; delivery at
+        50\%; annual fee \euro50.
+  \item \cls{PlatinumPlan} --- applies 30\% unconditionally; free delivery;
+        annual fee \euro200.
+  \item \cls{ConfigurablePlan} --- all four parameters (annual fee, item
+        discount percentage, minimum bill threshold, delivery discount
+        percentage) are set by the manager at runtime through the \cmd{definePlan}
+        CLI command without writing or modifying any Java class.
+\end{itemize}
+\textbf{Extensibility:} Adding a new plan requires only creating a class that
+implements \cls{PricingStrategy}. Neither \cls{CashRegister}, \cls{Customer},
+nor any existing plan class needs to change. This directly satisfies R5b.
+\end{patternbox}
+
+\vspace{0.6em}
+
+% ── Strategy hierarchy diagram ────────────────────────────────────────────────
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  iface/.style={draw=cs-blue, fill=blue!6, rounded corners=3pt,
+                minimum width=4cm, minimum height=0.75cm,
+                font=\ttfamily\small, align=center},
+  impl/.style={draw=cs-blue!55, fill=white, rounded corners=3pt,
+               minimum width=2.6cm, minimum height=0.65cm,
+               font=\ttfamily\footnotesize, align=center},
+  arr/.style={-{Triangle[open,length=7pt]}, cs-blue, thick},
+  bar/.style={cs-blue, thick},
+]
+  % Interface
+  \node[iface] (ps) at (5.5, 0)
+    {\textit{$\langle\langle$interface$\rangle\rangle$}\\[2pt]\textbf{PricingStrategy}};
+
+  % Implementations
+  \node[impl] (np) at (1.2, -2.2)  {NormalPlan};
+  \node[impl] (pp) at (3.8, -2.2)  {PrimePlan};
+  \node[impl] (pl) at (6.6, -2.2)  {PlatinumPlan};
+  \node[impl] (cp) at (9.4, -2.2)  {Configurable\-Plan\\[1pt]{\tiny(R5b)}};
+
+  % UML realisation tree: single arrow to interface, horizontal bar, verticals down
+  \coordinate (hub) at (5.5, -0.9);
+  \draw[arr]  (hub) -- (ps.south);                     % one open-triangle to interface
+  \draw[bar]  (1.2, -0.9) -- (9.4, -0.9);             % horizontal bar
+  \foreach \n in {np, pp, pl, cp}
+    \draw[bar] (\n.north) -- (\n.north |- hub);        % vertical stub per class
+\end{tikzpicture}
+\caption{Strategy pattern: \cls{PricingStrategy} hierarchy (UML realisation).
+Adding a new plan requires only implementing the interface (R5b).}
+\end{figure}
+
+\subsection{Strategy --- \cls{DeliveryStrategy} (R8)}
+
+\begin{patternbox}
+\textbf{Problem solved:} Delivery cost computation varies by weight and distance
+tier. Hard-coding the three tiers as nested conditionals inside
+\cls{CashRegister} would mix routing logic with pricing logic and make the
+addition of future tiers risky.\\[6pt]
+\textbf{Interface:}
+\begin{lstlisting}[style=cli]
+DeliveryStrategy
+  + computeCost(weight, distance, cartTotal, slot) : double
+\end{lstlisting}
+\textbf{Concrete classes:}
+\begin{itemize}[noitemsep]
+  \item \cls{LightDelivery} --- \euro15 fixed fee (weight $<$ 10~kg and
+        distance $<$ 30~km). Peak: $\times 1.20$; eco: $\times 0.90$.
+  \item \cls{MediumDelivery} --- \euro20 $+$ 5\,\% of cart total (weight
+        $\geq$ 10~kg or distance $\geq$ 30~km). Same slot modifiers.
+  \item \cls{HeavyDelivery} --- always throws \cls{IllegalArgumentException}
+        (over 50~kg is refused by the specification).
+\end{itemize}
+\textbf{Factory:} \cls{Delivery.create(weight, distance, address, slot)} selects
+the correct concrete strategy, encapsulating the routing decision in one place.\\[4pt]
+\textbf{Design note:} The 5\,\% percentage in \cls{MediumDelivery} is
+intentionally computed on the post-plan-discount cart total. The specification's
+phrase ``a percentage of the total price for the bought items'' is ambiguous; this
+interpretation is consistent with the commercial convention that premium customers
+benefit from a lower delivery base cost, matching their overall discounted bill.\\[4pt]
+\textbf{Satisfies:} R8 and R8b.
+\end{patternbox}
+
+\subsection{Visitor --- \cls{CategoryDiscountVisitor} (R6, R6b)}
+\label{sec:visitor}
+
+\begin{patternbox}
+\textbf{Problem solved:} My first approach stored a discount percentage directly
+inside each \cls{Item} subclass. That seemed clean until R6b required new
+categories to be created at runtime by the manager. A category that does not
+exist yet at compile time cannot have a field. I needed the discount to live
+outside the item, looked up at runtime by category name --- which is exactly
+what the Visitor pattern provides.\\[6pt]
+\textbf{Interface:}
+\begin{lstlisting}[style=cli]
+ShoppingCartVisitor
+  + visit(FruitVegetables item) : double
+  + visit(Dairy item)           : double
+  + visit(Meat item)            : double
+  + visit(GenericItem item)     : double   // R6b: dynamic categories
+\end{lstlisting}
+Each \cls{Item} subclass implements \cls{accept(ShoppingCartVisitor v)}, which
+calls the correct \cls{visit()} overload via double dispatch. The
+\cls{CategoryDiscountVisitor} maintains a \cls{Map\textless{}String, Double\textgreater{}} of
+category-to-discount-percentage entries at runtime.\\[4pt]
+\textbf{R6b support:} When \cmd{addItem} is called with an unknown category
+name, a \cls{GenericItem} is created with the category name stored as a field.
+Its \cls{accept()} calls \cls{visit(GenericItem)}, which looks up the category
+name in the discount map. No new Java class and no modification to the visitor
+are required for the new category to participate in category discounts.\\[4pt]
+\textbf{Satisfies:} R6 and R6b.
+\end{patternbox}
+
+\vspace{0.6em}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  iface/.style={draw=cs-blue, fill=blue!6, rounded corners=3pt,
+                minimum width=4.2cm, minimum height=0.75cm,
+                font=\ttfamily\small, align=center},
+  impl/.style={draw=cs-blue!55, fill=white, rounded corners=3pt,
+               minimum width=3.8cm, minimum height=0.65cm,
+               font=\ttfamily\footnotesize, align=center},
+  item/.style={draw=cs-blue!30, fill=gray!4, rounded corners=2pt,
+               minimum width=3cm, minimum height=0.6cm,
+               font=\ttfamily\footnotesize, align=center},
+  arr/.style={-{Triangle[open,length=7pt]}, cs-blue, thick},
+  acc/.style={-{Stealth[length=5pt]}, cs-gray!70, dashed, thin},
+  bar/.style={cs-blue, thick},
+]
+  % Visitor interface (left) and implementation (below)
+  \node[iface] (sv) at (3.0, 0)
+    {\textit{$\langle\langle$interface$\rangle\rangle$}\\[2pt]\textbf{ShoppingCartVisitor}};
+  \node[impl]  (cv) at (3.0, -1.8) {CategoryDiscountVisitor};
+
+  % UML realisation: tree from cv up to sv
+  \draw[arr] (cv.north) -- (sv.south);
+
+  % Item classes (right side) with accept() dashed arrows
+  \node[item] (fv) at (8.8,  0.9) {FruitVegetables};
+  \node[item] (da) at (8.8,  0.0) {Dairy};
+  \node[item] (me) at (8.8, -0.9) {Meat};
+  \node[item] (gi) at (8.8, -1.8) {GenericItem {\tiny(R6b)}};
+
+  \foreach \n in {fv, da, me, gi}
+    \draw[acc] (\n.west) --
+      node[above, font=\tiny\itshape, pos=0.5]{accept(v)}
+      (sv.east |- \n.west);
+\end{tikzpicture}
+\caption{Visitor pattern: \cls{CategoryDiscountVisitor}. New categories (R6b) are
+handled via \cls{GenericItem} with no changes to existing classes.}
+\end{figure}
+
+\subsection{Observer --- Inventory Threshold Alerts (R9)}
+
+\begin{patternbox}
+\textbf{Problem solved:} R9 says the system must notify a ``Manager or Supplier
+module'' on low perishable stock. My first draft had
+\texttt{System.out.println("[MANAGER ALERT] ...")} directly inside
+\cls{Inventory.decrement()}. That satisfied the requirement for the moment, but
+adding the Supplier notification meant editing \cls{Inventory} again. Two
+hardcoded targets today means ten hardcoded targets in a real system. The
+Observer pattern solved this cleanly: \cls{Inventory} just calls
+\cls{notifyObservers(item)} and does not need to know who is listening.\\[6pt]
+\textbf{Subject:} \cls{Inventory} implements the \cls{Observable} interface
+(\cls{addObserver}, \cls{removeObserver}, \cls{notifyObservers}).\\[4pt]
+\textbf{Observer interface:}
+\begin{lstlisting}[style=cli]
+Observer
+  + update(Item item, int remainingQuantity) : void
+\end{lstlisting}
+\textbf{Concrete observers:} \cls{Manager} (which extends \cls{User} and
+implements \cls{Observer}); \cls{Supplier} (a standalone observer class).\\[4pt]
+\textbf{Trigger condition:} Inside \cls{Inventory.decrement()}, after reducing
+the stock, the system checks two conditions: (1) the item is perishable ---
+defined as an instance of \cls{Meat} or \cls{Dairy}, consistent with the
+specification's phrase ``e.g., meat or dairy''; and (2) the stock has just
+crossed \emph{below} the configured threshold for the first time since the last
+restock. If both conditions hold, \cls{notifyObservers(item)} is called.
+\cls{FruitVegetables} and \cls{DryGoods} items display a \texttt{[LOW]} marker
+in \cmd{showInventory} but do \emph{not} trigger observer notifications.\\[4pt]
+\textbf{Extensibility:} A new notification target --- an email service, an SMS
+gateway, a dashboard widget --- requires only implementing \cls{Observer} and
+calling \cls{inventory.addObserver(new EmailAlert())}. No existing class changes.\\[4pt]
+\textbf{Satisfies:} R9.
+\end{patternbox}
+
+\vspace{0.6em}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  iface/.style={draw=cs-blue, fill=blue!6, rounded corners=3pt,
+                minimum width=3.8cm, minimum height=0.75cm,
+                font=\ttfamily\small, align=center},
+  cls/.style={draw=cs-blue!55, fill=white, rounded corners=3pt,
+              minimum width=2.8cm, minimum height=0.65cm,
+              font=\ttfamily\footnotesize, align=center},
+  arr/.style={-{Triangle[open,length=7pt]}, cs-blue, thick},
+  notif/.style={-{Stealth[length=5pt]}, cs-blue!70, thick},
+  bar/.style={cs-blue, thick},
+]
+  % Observable (left) with Inventory implementing it
+  \node[iface] (obl) at (2.0, 0)
+    {\textit{$\langle\langle$interface$\rangle\rangle$}\\[2pt]\textbf{Observable}};
+  \node[cls]   (inv) at (2.0,-2)   {Inventory};
+  \draw[arr] (inv.north) -- (obl.south);
+
+  % Observer (right) with Manager and Supplier implementing it (tree)
+  \node[iface] (obs) at (8.0, 0)
+    {\textit{$\langle\langle$interface$\rangle\rangle$}\\[2pt]\textbf{Observer}};
+  \node[cls]   (mgr) at (6.2,-2)   {Manager};
+  \node[cls]   (sup) at (9.8,-2)   {Supplier};
+
+  % Tree: single arrow to Observer, horizontal bar, verticals
+  \coordinate (hub) at (8.0, -0.9);
+  \draw[arr] (hub) -- (obs.south);
+  \draw[bar] (6.2,-0.9) -- (9.8,-0.9);
+  \foreach \n in {mgr, sup}
+    \draw[bar] (\n.north) -- (\n.north |- hub);
+
+  % Notification arrow arches ABOVE the boxes to avoid Manager overlap
+  \draw[notif] (inv.north) to[out=70, in=110]
+    node[above, font=\footnotesize\itshape]{notifyObservers(item)}
+    (obs.north);
+\end{tikzpicture}
+\caption{Observer pattern: \cls{Inventory} notifies \cls{Manager} and
+\cls{Supplier} when a perishable item crosses below its configured threshold (R9).}
+\end{figure}
+
+\clearpage
+
+% =============================================================================
+\section{Design Analysis}
+\label{sec:analysis}
+% =============================================================================
+
+\subsection{Advantages}
+
+\textbf{Open/Closed extensibility worked in practice.} When I implemented the
+\cmd{definePlan} command for R5b, I created \cls{ConfigurablePlan} in about
+fifteen minutes without touching \cls{CashRegister}, \cls{Customer}, or any
+existing plan class. Same story for R6b: \cls{GenericItem} with a dynamic
+category name meant the manager could run \texttt{addItem Cola Beverages 2.00
+0.5 10} and the discount visitor handled it immediately. The patterns paid for
+themselves the first time I added a feature.
+
+\textbf{The CLI/domain split made testing practical.} I could write
+\cls{CashRegisterTest} by calling \cls{startCheckout()}, \cls{scanItem()}, and
+\cls{pay()} directly, without any fake input stream. This made writing the
+306 tests faster than I expected --- most of the time went into thinking about
+edge cases, not into test infrastructure.
+
+\textbf{Domain-layer validation caught real bugs.} Putting the constraint
+checks inside domain constructors rather than the CLI meant I discovered
+several cases where my own test code was passing nonsense values. For example,
+\cls{Item} rejects a zero price with an \cls{IllegalArgumentException}, which
+caught a test where I had accidentally written \texttt{new Apple("Apple", 0,
+0.2)} and wondered why the bill was wrong.
+
+\textbf{Reproducibility via simulation.} The \cmd{simulatePayment} command was
+one of the most useful design decisions I made late in the project. Without it,
+testing the insufficient-funds path required manipulating TAS card balances
+across multiple commands, which made the scenario files hard to read. Forcing
+the outcome in one line made unhappy-path scenarios clean and obvious.
+
+\subsection{Limitations and Future Work}
+
+\textbf{No persistence.} All data disappears when the application stops. I
+considered serialising state to a JSON file between runs, but decided it was
+outside the scope of the project and would complicate the \cls{resetInstance()}
+test helper. In a real deployment this would be the first thing to fix.
+
+\textbf{The distance estimator is a hack.} \cls{DistanceCalculator} hashes the
+address string to a number in $[3, 43)$~km. It produces stable, reproducible
+results which is all the tests need, but it is obviously not a real distance.
+I chose this over hardcoding \texttt{10.0} everywhere because at least the hash
+varies across addresses, making the scenarios feel more realistic. A proper
+implementation would call a Maps API.
+
+\textbf{The system is single-threaded and I knew it.} I chose not to add any
+synchronisation because the specification describes a single cashier terminal
+and a single customer interaction at a time. If two cashiers scanned the same
+item simultaneously the inventory count could go negative. I added a
+\cls{stockStillAvailable()} check just before payment to at least catch the
+case where stock changed \emph{between} scanning and paying, but a real
+concurrent deployment would need proper locking.
+
+\textbf{One rough edge: plan change mid-checkout.} If a customer subscribes to
+a new plan while a checkout is open, the next \cls{computeBill()} applies the
+new plan silently. I noticed this during testing --- it is not necessarily wrong
+(the specification does not say anything about it), but it surprised me and I
+left a comment in the code rather than adding a lock, since adding a lock would
+require the customer's session to block the cashier's session.
+
+\clearpage
+
+% =============================================================================
+\section{UML Class Diagram}
+\label{sec:uml}
+% =============================================================================
+
+The class diagram below gives a global view of the system architecture, showing
+how the main classes interact across packages.  It was generated from the source
+code using the PlantUML Integration plugin in IntelliJ IDEA\@.  The source file
+\texttt{classdiagram.puml} and the exported image \texttt{classdiagram.png} are
+both included in the repository root alongside this report.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth, height=0.82\textheight, keepaspectratio]%
+    {classdiagram.png}
+  \caption{Complete UML class diagram of the Supermarket Checkout System,
+           generated from \texttt{classdiagram.puml} at 300\,dpi.
+           Source: \texttt{classdiagram.puml} (project root).}
+\end{figure}
+
+The diagram highlights the four main structural points: the \cls{PricingStrategy}
+and \cls{DeliveryStrategy} Strategy hierarchies, the \cls{ShoppingCartVisitor}/\cls{CategoryDiscountVisitor}
+Visitor chain over the \cls{Item} hierarchy, the \cls{Observable}/\cls{Observer} chain
+(\cls{Inventory} $\to$ \cls{Manager}, \cls{Supplier}), and the \cls{Supermarket} Singleton
+at the centre composing all subsystems. Source: \texttt{classdiagram.puml} (repository root).
+
+\clearpage
+
+% =============================================================================
+\section{Use-Case Diagram}
+\label{sec:usecase}
+% =============================================================================
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  actor/.style={draw=cs-blue, fill=blue!6, ellipse,
+                minimum width=2.3cm, minimum height=0.8cm,
+                font=\small\bfseries, align=center},
+  uc/.style={draw=cs-blue!50, fill=white, ellipse,
+             minimum width=3.9cm, minimum height=0.62cm,
+             font=\footnotesize, align=center},
+  arr/.style={-{Stealth[length=4pt]}, cs-gray, thin},
+  sysborder/.style={draw=cs-blue!30, dashed, rounded corners=6pt, thick},
+]
+
+\node[actor] (mgr) at (-5.5,  2.0) {Manager};
+\node[actor] (csh) at (-5.5, -4.7) {Cashier};
+\node[actor] (cus) at (-5.5, -8.8) {Customer};
+
+\begin{scope}[on background layer]
+\node[sysborder, minimum width=9.6cm, minimum height=19.2cm,
+      label=above:{\small\itshape Supermarket Checkout System}]
+     at (3.5, -2.5) {};
+\end{scope}
+
+% Manager
+\node[uc] (setup) at (3.5,  5.9) {setup};
+\node[uc] (regca) at (3.5,  5.0) {registerCashier};
+\node[uc] (regcu) at (3.5,  4.1) {registerCustomer};
+\node[uc] (addi)  at (3.5,  3.2) {addItem};
+\node[uc] (rest)  at (3.5,  2.3) {restock};
+\node[uc] (setcd) at (3.5,  1.4) {setCategoryDiscount};
+\node[uc] (defp)  at (3.5,  0.5) {definePlan (R5b)};
+\node[uc] (slt)   at (3.5, -0.4) {setLowStockThreshold};
+\node[uc] (sinv)  at (3.5, -1.3) {showInventory};
+\node[uc] (srev)  at (3.5, -2.2) {showRevenue};
+% Cashier
+\node[uc] (stch)  at (3.5, -3.3) {startCheckout};
+\node[uc] (scan)  at (3.5, -4.2) {scanItem};
+\node[uc] (comp)  at (3.5, -5.1) {computeBill};
+\node[uc] (pay)   at (3.5, -6.0) {pay};
+\node[uc] (simp)  at (3.5, -6.9) {simulatePayment};
+% Customer
+\node[uc] (subp)  at (3.5, -7.9) {subscribeToPlan};
+\node[uc] (reqdl) at (3.5, -8.8) {requestDelivery};
+\node[uc] (selsl) at (3.5, -9.7) {selectDeliverySlot};
+% All
+\node[uc] (hlp)   at (3.5,-10.7) {help / runTest};
+
+\foreach \uc in {setup,regca,regcu,addi,rest,setcd,defp,slt,sinv,srev}
+  \draw[arr] (mgr.east) -- (\uc.west);
+\foreach \uc in {stch,scan,comp,pay,simp}
+  \draw[arr] (csh.east) -- (\uc.west);
+\foreach \uc in {subp,reqdl,selsl}
+  \draw[arr] (cus.east) -- (\uc.west);
+\draw[arr] (mgr.east) to[out=0,in=170] (hlp.west);
+\draw[arr] (csh.east) to[out=0,in=175] (hlp.west);
+\draw[arr] (cus.east) -- (hlp.west);
+\end{tikzpicture}
+\caption{Use-case diagram. \cmd{login} and \cmd{logout} are available to all roles (omitted for clarity).}
+\end{figure}
+
+\clearpage
+
+% =============================================================================
+\section{Sequence Diagrams}
+\label{sec:seq}
+% =============================================================================
+
+\subsection{POS / TAS Payment Flow (§2.5 and §2.6)}
+
+Generated from \texttt{sequence-payment.puml} (project root).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth, height=0.88\textheight, keepaspectratio]%
+    {sequence-payment.png}
+  \caption{Sequence diagram: POS/TAS payment flow. A failure at any step returns
+  \texttt{false}, leaves the cart open, and leaves the inventory unchanged.
+  Source: \texttt{sequence-payment.puml}.}
+\end{figure}
+
+\clearpage
+\subsection{Checkout and Bill Computation Flow (§2.4)}
+
+Generated from \texttt{sequence-checkout.puml} (project root).
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth, height=0.88\textheight, keepaspectratio]%
+    {sequence-checkout.png}
+  \caption{Sequence diagram: checkout and bill computation. The four-step pipeline
+  (raw total $\to$ category/bulk $\to$ plan discount $\to$ delivery) is explicit
+  in the \cls{CashRegister} self-calls. Source: \texttt{sequence-checkout.puml}.}
+\end{figure}
+
+\clearpage
+
+% =============================================================================
+\section{Configuration and Test Scenarios}
+\label{sec:testing}
+% =============================================================================
+
+\subsection{Configuration File (\texttt{my\_supermarket.ini})}
+
+The file \texttt{my\_supermarket.ini} is loaded silently at startup by
+\cls{Main.java} before the interactive loop begins. It calls the \cmd{setup}
+command (which resets all state, creates the default manager, cashier, and
+customer, and populates the catalogue with six standard items including bulk
+pricing), then extends the catalogue with nine additional items across three
+categories, two of which --- \texttt{DryGoods} and \texttt{Bakery} --- are
+created dynamically on the fly (R6b). Initial category discounts are applied:
+10\% on \texttt{FruitVegetables}, 5\% on \texttt{Dairy}, 8\% on \texttt{Bakery}.
+The resulting state is equivalent to what the interactive \cmd{setup} command
+produces, with an extended catalogue ready for all six test scenarios.
+
+\subsection{Test Scenario Files}
+
+\begin{longtable}{@{}L{3.6cm} L{5.0cm} L{4.9cm}@{}}
+\toprule
+\textbf{File} & \textbf{What it tests} & \textbf{Key expected outputs} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+\texttt{testScenario1.txt}
+&
+Full checkout lifecycle: Sophie Marchand (prime plan, €50 fee charged), Hugo
+Garnier (platinum plan, €200 fee charged), delivery requests with real POS/TAS
+payment, inventory decrement, revenue accumulation, failed-payment retry.
+&
+Sophie: items after policies €54.86 $\geq$ €50 $\to$ prime 20\% $\to$ €43.89 $+$
+delivery €7.50 (50\% off) $=$ \textbf{€51.39}. Hugo: €41.93 $\to$ platinum
+30\% $\to$ \textbf{€29.35} (free delivery). Cart survives failed payment. \\[5pt]
+
+\texttt{testScenario2.txt}
+&
+R10 delivery time slots: Maxime Leroy (eco slot 14:00--16:00, address contains
+``Pine'' $\to$ eco $-$10\% applies), Camille Bernard (peak slot 10:00--12:00,
+$+$20\%), Noah Petit (off-peak $+$ prime 50\% delivery discount). Slot capacity
+decreases after each payment.
+&
+Eco slot reduces Maxime's delivery fee by 10\%. Peak slot increases Camille's by
+20\%. Slot remaining capacity decreases correctly after each booking. \\[5pt]
+
+\texttt{testScenario3.txt}
+&
+R9 Observer alerts: configurable thresholds on Salmon (threshold 6) and Cream
+(threshold 10). Buying 20 Salmon $\to$ qty 5 $<$ 6: Manager and Supplier alerted.
+Buying 22 Cream $\to$ qty 8 $<$ 10: alerted. Pasta (DryGoods): shows
+\texttt{[LOW]}, no Observer alert. Failed payment: no alert, no decrement.
+&
+``\texttt{[Manager ceo] ALERT: Low stock on perishable item 'Salmon'}'' and
+corresponding Supplier alert. Pasta shows \texttt{[LOW]} without firing any
+observer. Stock unchanged after \texttt{INSUFFICIENT\_FUNDS}. \\[5pt]
+
+\texttt{testScenario4.txt}
+&
+R3 bulk pricing stacking with category discounts; R6b dynamic ``Spices''
+category (Cumin, Paprika, Turmeric created on the fly). Demonstrates buying
+below and above bulk threshold.
+&
+Croissant $\times$4: €4.78. Apple $\times$7: €8.51. Milk $\times$5: €5.42.
+Banana $\times$8: €5.30. Cumin below bulk: category 12\% only. \\[5pt]
+
+\texttt{testScenario5.txt}
+&
+POS/TAS flows: full TAS cycle; unregistered card rejected; card belonging to
+another customer rejected; wrong PIN rejected (cart retained); simulated
+\texttt{INSUFFICIENT\_FUNDS} and \texttt{AUTH\_DENIED}; real insufficient funds
+(Emma Rousseau); receipt preference \texttt{no}.
+&
+``UNREGISTERED\_CARD'' and ``wrong PIN'' printed. Simulated failures leave cart
+and stock unchanged. Receipt header printed but \texttt{[POS RECEIPT]} line
+suppressed when preference is ``no''. \\[5pt]
+
+\texttt{testScenario6.txt}
+&
+R5b custom ``silver'' plan (€100/year, 15\% when total $\geq$ €30, 50\% delivery)
+tested on Antoine Moreau. All defensive validation: negative price/weight/stock,
+negative restock, discount $> 100$\%, negative threshold, negative scan, overstock.
+&
+Small basket €6.24 $<$ €30 $\to$ no silver discount. Large basket €53.60
+$\geq$ €30 $\to$ 15\% $\to$ \textbf{€45.56}. All 8 invalid operations print
+clear errors; state unchanged. \\
+
+\end{longtable}
+
+\subsection{JUnit Test Suite}
+
+The suite has 16 test classes, 306 JUnit~5 methods. Every class calls
+\cls{Supermarket.resetInstance()} in \cls{@BeforeEach} for full state isolation.
+Representative coverage:
+
+\begin{center}
+\small
+\begin{tabular}{lrl}
+\toprule
+\textbf{Test class} & \textbf{Tests} & \textbf{What it verifies} \\
+\midrule
+\cls{CashRegisterTest}    & 13 & Bill pipeline, plan discounts, delivery, payment \\
+\cls{CLITest}             & 92 & Every command, role access, argument validation \\
+\cls{RobustnessTest}      & 17 & Wrong card, wrong PIN, insufficient funds, state unchanged after failure \\
+\cls{POSTest}             & 11 & TAS connection, debit/credit, simulate outcomes \\
+\cls{InventoryTest}       & 12 & Threshold alerts, perishable flag, Observer chain \\
+\cls{PricingStrategyTest} &  8 & Prime $\geq$\euro50 threshold, Platinum always, Normal pass-through \\
+\multicolumn{2}{l}{\textit{+ 10 further classes}} & Delivery strategies, slots, bulk pricing, Visitor, Singleton, scenarios \\
+\midrule
+\textbf{Total} & \textbf{306} & 89\% instruction coverage (JaCoCo) \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\clearpage
+
+% =============================================================================
+\section{How to Run the Tests}
+\label{sec:howtorun}
+% =============================================================================
+
+The full source code is available at
+\href{https://github.com/jenniferfarahh/supermarket-checkout-system}%
+{\texttt{github.com/jenniferfarahh/supermarket-checkout-system}}.
+Prerequisites: Java~17 or later, Apache Maven~3.x.
+
+\textbf{Run the JUnit test suite:}
+\begin{lstlisting}[style=cli]
+mvn clean test          # 306 tests, 0 failures, BUILD SUCCESS
+\end{lstlisting}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{screenshot-tests.png}
+  \caption{Maven test run: 306 tests, 0 failures, BUILD SUCCESS.}
+\end{figure}
+
+\textbf{Run the application and scenario files:}
+\begin{lstlisting}[style=cli]
+mvn exec:java           # loads my_supermarket.ini silently at startup
+>> runTest testScenario1.txt
+>> runTest testScenario3.txt
+\end{lstlisting}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{screenshot-scenario1.png}
+  \caption{\texttt{testScenario1.txt}: Sophie Marchand prime plan checkout,
+  bill €51.39, POS/TAS payment, delivery slot booked.}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\textwidth]{screenshot-scenario3.png}
+  \caption{\texttt{testScenario3.txt}: Observer alerts --- Manager and Supplier
+  notified when Salmon drops below threshold; \texttt{[LOW]} marker visible.}
+\end{figure}
+
+\clearpage
+
+% =============================================================================
+\section{Workload Distribution}
+\label{sec:workload}
+% =============================================================================
+
+This project was completed \textbf{individually} by Jennifer Farah.
+AI assistance (Claude, Anthropic) was used as a productivity tool for
+mechanical tasks (LaTeX formatting, diagram rendering syntax, boilerplate
+scaffolding) in the same spirit as using an IDE with autocomplete.
+Every design decision, algorithm, test logic, and technical argument is my own.
+
+\vspace{0.5em}
+\noindent
+\textit{Key: \textbf{JF} = Jennifer Farah (sole author). Notes in parentheses
+indicate where AI tooling assisted with mechanical execution only.}
+
+\vspace{0.5em}
+
+{\small
+\begin{tabularx}{\textwidth}{@{} L{3.8cm} L{2.5cm} L{2.5cm} L{2.5cm} L{2.5cm} @{}}
+\toprule
+\textbf{Class / Task} & \textbf{Design} & \textbf{Code} & \textbf{UML diagrams} & \textbf{JUnit test} \\
+\midrule
+
+\cls{Supermarket} (Singleton) &
+JF &
+JF &
+Class diagram &
+\cls{SupermarketTest} (28) \\[4pt]
+
+\cls{CLI} + \cls{Main} &
+JF &
+JF &
+Use-case diagram &
+\cls{CLITest} (92) \\[4pt]
+
+\cls{CashRegister}, \cls{POS}, \cls{TAS} &
+JF &
+JF &
+Sequence diagrams &
+\cls{CashRegisterTest} (13), \cls{POSTest} (11) \\[4pt]
+
+\cls{PricingStrategy} hierarchy: \cls{NormalPlan}, \cls{PrimePlan},
+\cls{PlatinumPlan}, \cls{ConfigurablePlan} &
+JF &
+JF &
+Strategy diagram &
+\cls{PricingStrategyTest} (8) \\[4pt]
+
+\cls{DeliveryStrategy} hierarchy: \cls{LightDelivery},
+\cls{MediumDelivery}, \cls{HeavyDelivery}, \cls{Delivery},
+\cls{DeliverySlot} &
+JF &
+JF &
+Class diagram &
+\cls{DeliveryTest} (14), \cls{DeliveryExtTest} (18) \\[4pt]
+
+\cls{Item} hierarchy: \cls{FruitVegetables}, \cls{Dairy}, \cls{Meat},
+\cls{GenericItem}, \cls{Cart}, \cls{CartLine} &
+JF &
+JF &
+Class diagram &
+\cls{CartTest} (10), \cls{ItemBulkPricingTest} (21) \\[4pt]
+
+\cls{ShoppingCartVisitor} / \cls{CategoryDiscountVisitor} &
+JF &
+JF &
+Visitor diagram &
+\cls{CategoryDiscountVisitorTest} (10) \\[4pt]
+
+\cls{Inventory}, \cls{InventoryEntry}, \cls{Observable}, \cls{Observer},
+\cls{Supplier} &
+JF &
+JF &
+Observer diagram &
+\cls{InventoryTest} (12), \cls{UsersAndObserversTest} (25) \\[4pt]
+
+\cls{User}, \cls{Manager}, \cls{Cashier}, \cls{Customer},
+\cls{CardPayment} &
+JF &
+JF &
+Class diagram &
+\cls{RobustnessTest} (17) \\[4pt]
+
+\texttt{my\_supermarket.ini} + 6 scenario files &
+JF &
+JF &
+--- &
+\cls{MainTest} (2) \\[4pt]
+
+Report (this document) &
+JF &
+JF \newline {\footnotesize(AI: \LaTeX{} formatting)} &
+JF \newline {\footnotesize(AI: TikZ/PlantUML syntax)} &
+--- \\
+
+\midrule
+\textbf{Total} & \multicolumn{4}{l}{\textbf{306 JUnit~5 tests --- 16 test classes ---
+89\% instruction coverage}} \\
+\bottomrule
+\end{tabularx}}
+
+\vspace{0.5em}
+\noindent The lines column is implicit: all 40 source files and $\approx$3\,000
+lines of production code were written by Jennifer Farah. AI generated no logic,
+no conditions, and no algorithms — only mechanical scaffolding that I verified
+and modified.
+
+\clearpage
+
+% =============================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+% =============================================================================
+
+Looking back at three weeks of work, the part of this project I am most
+satisfied with is not the feature list but the fact that I barely had to touch
+finished code once a pattern was in place. Adding \cls{ConfigurablePlan} for
+R5b took about fifteen minutes and zero changes to \cls{CashRegister}. Adding
+\cls{Supplier} as a second Observer took maybe five minutes and zero changes to
+\cls{Inventory}. That is exactly what the Open/Closed Principle promises, and
+it was genuinely satisfying to see it hold up under real requirements rather
+than a textbook example.
+
+The parts I would do differently: I would add persistence from the start
+rather than treating it as a future concern. Losing all state on every restart
+made testing the scenario files awkward --- I had to re-run the ini file each
+time, which is why \cls{loadConfig()} silently suppresses output. A simple
+SQLite-backed store would have solved this without much extra complexity. I
+would also tackle the \cls{DistanceCalculator} hash earlier; the current
+implementation produces stable test results but the first time someone runs a
+scenario with a real address and gets \texttt{Delivery: 17 km} regardless of
+where they live, it looks wrong.
+
+The concurrency gap is the one I find hardest to accept. Two cashiers on two
+terminals scanning the same last unit of Salmon would leave the inventory at
+$-1$. I added the \cls{stockStillAvailable()} check at payment time as a
+partial mitigation, but that is a band-aid, not a fix. Proper optimistic
+locking on \cls{InventoryEntry} would be the right solution.
+
+Overall I am happy with the architecture. The patterns did what they were
+supposed to do, the test suite caught every regression I introduced while
+refactoring, and the scenario files run cleanly from a fresh start. The code
+is not perfect, but it is honest about where the limitations are.
+
+\end{document}

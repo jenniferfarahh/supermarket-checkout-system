@@ -1,0 +1,94 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# testScenario6.txt — Defensive validation and R5b plan extensibility
+# Author: Jennifer Farah — CentraleSupélec 2026
+#
+# What this tests:
+#   R5b    : manager creates a custom "silver" plan at runtime
+#   R5b    : custom plan: €100 fee, 15% discount when total >= €30, 50% delivery
+#   R5     : silver plan NOT applied when total < €30 (minimum bill respected)
+#   R5     : silver plan applied correctly when total >= €30
+#   Errors : invalid addItem values (negative price, negative weight, zero stock)
+#   Errors : negative restock quantity
+#   Errors : category discount out of range (>100%)
+#   Errors : negative low-stock threshold
+#   Errors : negative scan quantity; scan above available stock
+#   Errors : unregistered card payment rejected
+#   State  : all invalid operations must leave system state unchanged
+#
+# Pre-computed bills:
+#   Antoine small basket  (total=6.24  < 30 → NO silver discount) = €6.24
+#   Antoine large basket  (total=53.60 >= 30 → silver 15%)        = €45.56
+# ─────────────────────────────────────────────────────────────────────────────
+
+# ── 1. Manager creates the "silver" plan (R5b) ───────────────────────────────
+login ceo 123456789
+definePlan silver 100 15 30 50
+# silver: €100 annual fee, 15% off when total >= €30, 50% delivery discount
+
+# ── 2. Register Antoine ──────────────────────────────────────────────────────
+registerCustomer Antoine Moreau antoine_m "9 Passage des Arts Toulouse" passA
+# antoine_m → ID=2 → card 4000000000000002 / PIN 0000
+
+# ── 3. All these invalid operations must produce clear errors ─────────────────
+addItem BadPrice   Dairy  -5.00  0.5  10
+addItem BadWeight  Dairy   2.00 -0.5  10
+addItem ZeroStock  Dairy   2.00  0.5  -1
+restock Pasta -10
+restock UnknownItem 5
+setCategoryDiscount Dairy 150
+setCategoryDiscount Dairy  -5
+setLowStockThreshold Pasta -3
+logout
+
+# ── 4. Antoine subscribes to silver (€100 fee charged) ──────────────────────
+login antoine_m passA
+subscribeToPlan silver
+logout
+
+# ── 5. Small basket: total=6.24 < €30 → NO silver discount ──────────────────
+login cashier1 pass
+startCheckout antoine_m
+scanItem Pasta    2
+scanItem Spinach  3
+# Pasta 2*1.50=3.00, Spinach 3*1.20*0.90=3.24  total=6.24 < 30 → no discount
+computeBill
+pay 4000000000000002 0000
+logout
+
+# ── 6. Large basket: total=53.60 >= €30 → silver 15% → €45.56 ────────────────
+login cashier1 pass
+startCheckout antoine_m
+scanItem Salmon  4
+scanItem Lentils 2
+# Salmon 4*12.50=50.00, Lentils 2*1.80=3.60  total=53.60 >= 30 → 15% off → 45.56
+computeBill
+pay 4000000000000002 0000
+logout
+
+# ── 7. Invalid scan operations must not corrupt cart ─────────────────────────
+login cashier1 pass
+startCheckout antoine_m
+scanItem Lentils -3
+scanItem Lentils  0
+scanItem Lentils 9999
+# all three rejected; cart is empty
+computeBill
+# bill = 0.00 since cart is empty
+pay 4000000000000002 0000
+# payment refused: cart is empty
+logout
+
+# ── 8. Payment with unregistered card must be rejected ───────────────────────
+login cashier1 pass
+startCheckout antoine_m
+scanItem Brioche 2
+pay 1234567890123456 0000
+# UNREGISTERED_CARD
+pay 4000000000000002 0000
+# success
+logout
+
+login ceo 123456789
+showInventory
+showRevenue
+logout

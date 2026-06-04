@@ -1,0 +1,78 @@
+@startuml
+skinparam dpi 300
+skinparam sequenceMessageAlign center
+skinparam sequenceArrowThickness 1.5
+skinparam sequenceParticipantBackgroundColor #F0F6FF
+skinparam sequenceParticipantBorderColor #004A8C
+skinparam sequenceArrowColor #004A8C
+skinparam sequenceLifeLineBorderColor #004A8C
+skinparam sequenceLifeLineBackgroundColor #DDEEFF
+skinparam noteBorderColor #004A8C
+skinparam noteBackgroundColor #FFFBE6
+skinparam shadowing false
+skinparam sequenceDividerBackgroundColor #E8F0FF
+skinparam sequenceGroupBackgroundColor #F5F8FF
+skinparam sequenceGroupBorderColor #004A8C
+skinparam responseMessageBelowArrow true
+
+participant "Cashier" as CA
+participant "CLI" as CLI
+participant "CashRegister" as CR
+participant "Inventory" as INV
+participant "CategoryDiscount\nVisitor" as CDV
+
+CA -> CLI : startCheckout sophie_m
+activate CLI
+CLI -> CR : getUserByUsername(sophie_m)
+CLI -> CR : startCheckout(customer)
+activate CR
+CR -> CR : new Cart()
+CR --> CLI : checkout open
+deactivate CR
+CLI --> CA : Checkout started
+deactivate CLI
+
+loop for each item (e.g. Salmon x3)
+  CA -> CLI : scanItem Salmon 3
+  activate CLI
+  CLI -> INV : getItemByName("Salmon")
+  activate INV
+  INV --> CLI : Item
+  deactivate INV
+  CLI -> CR : scanItem(item, 3)
+  activate CR
+  CR -> INV : hasSufficientStock(item, 3)
+  activate INV
+  INV --> CR : true
+  deactivate INV
+  CR -> CR : cart.addItem(item, 3)
+  CR --> CLI : true — scanned
+  deactivate CR
+  CLI --> CA : Scanned: Salmon x3 — €12.50
+  deactivate CLI
+end
+
+CA -> CLI : computeBill
+activate CLI
+CLI -> CR : computeBill()
+activate CR
+
+note over CR : Step 1 — raw catalogue total
+
+CR -> CDV : cart.applyVisitor(cdv)
+activate CDV
+note right of CDV : Step 2 — apply category\ndiscounts + bulk pricing\n(R3, R6)
+CDV --> CR : subtotalAfterPolicies
+deactivate CDV
+
+CR -> CR : plan.applyDiscount(subtotal)
+note right of CR : Step 3 — customer plan\ndiscount (R5)\nPrime: 20% if ≥ €50\nPlatinum: 30% always
+
+CR -> CR : Delivery.create() +\nplan.applyDeliveryDiscount()
+note right of CR : Step 4 — delivery fee\nwith plan discount (R8, R8b)
+
+CR --> CLI : finalBill
+deactivate CR
+CLI --> CA : Bill: €51.39
+deactivate CLI
+@enduml
